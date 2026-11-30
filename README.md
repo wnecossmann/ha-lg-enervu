@@ -28,7 +28,7 @@ Power values turn *unknown* when the portal has had no new record for 75 minutes
 1. Add this repository to the Home Assistant Marketplace (or HACS) by its GitHub link and install it.
 2. Settings → Devices & services → Add integration → **LG EnerVu**.
 3. Enter the e-mail address and password of your EnerVu account and the system number.
-   The system number is the number the portal uses for your system in its requests (.../systems/<number>/...).
+   The system number is the number the portal uses for your system in its requests (as in systems/123 – the figure is the system number).
 
 The integration signs in as an installer account (`/v2/installer/...`).
 

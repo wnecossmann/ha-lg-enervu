@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "LG EnerVu",
-        "description": "Account of the EnerVu portal (enervu.lg-ess.com). The system number is the number the portal uses for your system in its requests (.../systems/<number>/...).",
+        "description": "Account of the EnerVu portal (enervu.lg-ess.com). The system number is the number the portal uses for your system in its requests (as in systems/123 – the figure is the system number).",
         "data": {
           "email": "E-mail address",
           "password": "Password",

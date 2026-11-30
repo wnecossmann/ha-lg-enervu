@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "LG EnerVu",
-        "description": "Zugang zum EnerVu-Portal (enervu.lg-ess.com). Die Anlagen-Nummer ist die Nummer, unter der das Portal die Anlage in seinen Abfragen führt (.../systems/<Nummer>/...).",
+        "description": "Zugang zum EnerVu-Portal (enervu.lg-ess.com). Die Anlagen-Nummer ist die Nummer, unter der das Portal die Anlage in seinen Abfragen führt (in der Form systems/123 – die Zahl ist die Anlagen-Nummer).",
         "data": {
           "email": "E-Mail-Adresse",
           "password": "Kennwort",
