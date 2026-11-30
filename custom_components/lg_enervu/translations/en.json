@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LG EnerVu",
+        "description": "Account of the EnerVu portal (enervu.lg-ess.com). The system number is the number the portal uses for your system in its requests (.../systems/<number>/...).",
+        "data": {
+          "email": "E-mail address",
+          "password": "Password",
+          "system_id": "System number"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to LG EnerVu again",
+        "description": "The portal rejected the stored password for {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The portal rejected the e-mail address or the password.",
+      "system_not_found": "Signing in works, but this account cannot read that system number.",
+      "cannot_connect": "The portal cannot be reached or answers unexpectedly.",
+      "unknown": "Unexpected error, see the log for details."
+    },
+    "abort": {
+      "already_configured": "This system is already set up.",
+      "reauth_successful": "The sign-in has been renewed."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pv_power": { "name": "PV power" },
+      "load_power": { "name": "House load" },
+      "grid_import_power": { "name": "Grid import" },
+      "grid_export_power": { "name": "Grid export" },
+      "battery_charge_power": { "name": "Battery charge power" },
+      "battery_discharge_power": { "name": "Battery discharge power" },
+      "battery_soc": { "name": "Battery state of charge" },
+      "pv_energy": { "name": "PV production today" },
+      "load_energy": { "name": "House consumption today" },
+      "direct_energy": { "name": "Direct consumption today" },
+      "grid_import_energy": { "name": "Grid import today" },
+      "grid_export_energy": { "name": "Grid export today" },
+      "battery_charge_energy": { "name": "Battery charged today" },
+      "battery_discharge_energy": { "name": "Battery discharged today" },
+      "last_report": { "name": "Last report" }
+    },
+    "binary_sensor": {
+      "fault": { "name": "Fault" }
+    }
+  }
+}

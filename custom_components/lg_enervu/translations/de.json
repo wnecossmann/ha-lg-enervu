@@ -1,0 +1,54 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LG EnerVu",
+        "description": "Zugang zum EnerVu-Portal (enervu.lg-ess.com). Die Anlagen-Nummer ist die Nummer, unter der das Portal die Anlage in seinen Abfragen führt (.../systems/<Nummer>/...).",
+        "data": {
+          "email": "E-Mail-Adresse",
+          "password": "Kennwort",
+          "system_id": "Anlagen-Nummer"
+        }
+      },
+      "reauth_confirm": {
+        "title": "LG EnerVu neu anmelden",
+        "description": "Das Portal hat das gespeicherte Kennwort für {email} abgelehnt.",
+        "data": {
+          "password": "Kennwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Das Portal hat E-Mail-Adresse oder Kennwort abgelehnt.",
+      "system_not_found": "Die Anmeldung klappt, aber diese Anlagen-Nummer ist mit dem Konto nicht lesbar.",
+      "cannot_connect": "Das Portal ist nicht erreichbar oder antwortet unerwartet.",
+      "unknown": "Unerwarteter Fehler, Einzelheiten stehen im Protokoll."
+    },
+    "abort": {
+      "already_configured": "Diese Anlage ist schon eingerichtet.",
+      "reauth_successful": "Die Anmeldung ist erneuert."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pv_power": { "name": "PV-Leistung" },
+      "load_power": { "name": "Hausverbrauch" },
+      "grid_import_power": { "name": "Netzbezug" },
+      "grid_export_power": { "name": "Einspeisung" },
+      "battery_charge_power": { "name": "Akku Ladeleistung" },
+      "battery_discharge_power": { "name": "Akku Entladeleistung" },
+      "battery_soc": { "name": "Akku Ladestand" },
+      "pv_energy": { "name": "PV-Erzeugung heute" },
+      "load_energy": { "name": "Hausverbrauch heute" },
+      "direct_energy": { "name": "Direktverbrauch heute" },
+      "grid_import_energy": { "name": "Netzbezug heute" },
+      "grid_export_energy": { "name": "Einspeisung heute" },
+      "battery_charge_energy": { "name": "Akku geladen heute" },
+      "battery_discharge_energy": { "name": "Akku entladen heute" },
+      "last_report": { "name": "Letzte Meldung" }
+    },
+    "binary_sensor": {
+      "fault": { "name": "Störung" }
+    }
+  }
+}
