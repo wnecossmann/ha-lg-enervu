@@ -45,7 +45,16 @@
       "grid_export_energy": { "name": "Einspeisung heute" },
       "battery_charge_energy": { "name": "Akku geladen heute" },
       "battery_discharge_energy": { "name": "Akku entladen heute" },
-      "last_report": { "name": "Letzte Meldung" }
+      "last_report": { "name": "Letzte Meldung" },
+      "pv_string_1_power": { "name": "PV-String 1 Leistung" },
+      "pv_string_2_power": { "name": "PV-String 2 Leistung" },
+      "pv_string_3_power": { "name": "PV-String 3 Leistung" },
+      "pv_string_4_power": { "name": "PV-String 4 Leistung" },
+      "pv_string_5_power": { "name": "PV-String 5 Leistung" },
+      "open_notices": { "name": "Offene Hinweise" },
+      "open_errors": { "name": "Offene Fehler" },
+      "open_faults": { "name": "Offene Störungen" },
+      "last_event": { "name": "Letztes Ereignis" }
     },
     "binary_sensor": {
       "fault": { "name": "Störung" }

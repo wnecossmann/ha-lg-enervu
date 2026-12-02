@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -12,18 +13,25 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy, UnitOfPower
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .api import MAX_STRINGS
 from .coordinator import EnerVuConfigEntry, EnerVuCoordinator, EnerVuData
 from .entity import EnerVuEntity
+
+# Entries shown in the attributes of a message sensor. Home Assistant does not record
+# attributes above 16 kB, so the lists stay short.
+MAX_EVENTS = 10
+MAX_LISTED = 5
 
 
 @dataclass(frozen=True, kw_only=True)
 class EnerVuSensorDescription(SensorEntityDescription):
     """A sensor and where its value comes from."""
 
-    value_fn: Callable[[EnerVuData], float | datetime | None]
+    value_fn: Callable[[EnerVuData], float | datetime | str | None]
+    attributes_fn: Callable[[EnerVuData], dict[str, Any] | None] | None = None
     live: bool = False  # value of the latest quarter hour: unknown when the portal has no recent record
 
 
@@ -51,6 +59,37 @@ def _energy(key: str, attr: str) -> EnerVuSensorDescription:
         suggested_display_precision=2,
         value_fn=lambda data: getattr(data.day, attr),
     )
+
+
+def _open_messages(key: str, level: str) -> EnerVuSensorDescription:
+    """Number of open messages of one level; the messages themselves are the attributes."""
+
+    def attributes(data: EnerVuData) -> dict[str, Any] | None:
+        if data.alerts is None:
+            return None
+        return {
+            # the events themselves: time, code and text
+            "open_events": [event.as_dict(brief=True) for event in data.alerts.open_events(level)[:MAX_EVENTS]],
+            # what the portal's dashboard list says about this system
+            "dashboard_entries": (data.alerts.listed or {}).get(level, [])[:MAX_LISTED],
+        }
+
+    return EnerVuSensorDescription(
+        key=key,
+        translation_key=key,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.alerts.count(level) if data.alerts is not None else None,
+        attributes_fn=attributes,
+    )
+
+
+def _last_event_attributes(data: EnerVuData) -> dict[str, Any] | None:
+    if data.alerts is None or data.alerts.latest is None:
+        return None
+    attributes: dict[str, Any] = dict(data.alerts.latest.as_dict())
+    attributes["recent_events"] = [event.as_dict(brief=True) for event in (data.alerts.events or [])[:MAX_EVENTS]]
+    return attributes
 
 
 SENSORS: tuple[EnerVuSensorDescription, ...] = (
@@ -84,6 +123,19 @@ SENSORS: tuple[EnerVuSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.last_report,
     ),
+    _open_messages("open_notices", "notice"),
+    _open_messages("open_errors", "error"),
+    _open_messages("open_faults", "fault"),
+    EnerVuSensorDescription(
+        key="last_event",
+        translation_key="last_event",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        # The event's name as the portal gives it, code in front: "(P215)Over Temperature Protection".
+        value_fn=lambda data: (data.alerts.latest.name or data.alerts.latest.code or None)
+        if data.alerts is not None and data.alerts.latest is not None
+        else None,
+        attributes_fn=_last_event_attributes,
+    ),
 )
 
 
@@ -93,6 +145,22 @@ async def async_setup_entry(
     """Create the sensors of one system."""
     coordinator = entry.runtime_data
     async_add_entities(EnerVuSensor(coordinator, description) for description in SENSORS)
+
+    # One sensor per PV string the unit has. The number comes from the portal; if it could
+    # not be read at start, the sensors are added as soon as it is known.
+    known = 0
+
+    @callback
+    def add_string_sensors() -> None:
+        nonlocal known
+        strings = coordinator.data.strings
+        count = min(strings.count, MAX_STRINGS) if strings is not None else 0
+        if count > known:
+            async_add_entities(EnerVuStringSensor(coordinator, number) for number in range(known + 1, count + 1))
+            known = count
+
+    add_string_sensors()
+    entry.async_on_unload(coordinator.async_add_listener(add_string_sensors))
 
 
 class EnerVuSensor(EnerVuEntity, SensorEntity):
@@ -105,9 +173,38 @@ class EnerVuSensor(EnerVuEntity, SensorEntity):
         self.entity_description = description
 
     @property
-    def native_value(self) -> float | datetime | None:
+    def native_value(self) -> float | datetime | str | None:
         """Current value."""
         data = self.coordinator.data
         if self.entity_description.live and data.stale:
             return None
         return self.entity_description.value_fn(data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Details of the value, for the message sensors."""
+        if self.entity_description.attributes_fn is None:
+            return None
+        return self.entity_description.attributes_fn(self.coordinator.data)
+
+
+class EnerVuStringSensor(EnerVuEntity, SensorEntity):
+    """Power of one PV string, mean of the latest quarter hour."""
+
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: EnerVuCoordinator, number: int) -> None:
+        super().__init__(coordinator, f"pv_string_{number}_power")
+        self._attr_translation_key = f"pv_string_{number}_power"
+        self._number = number
+
+    @property
+    def native_value(self) -> float | None:
+        """Current value; unknown when the portal has no recent record."""
+        data = self.coordinator.data
+        if data.strings is None or data.strings_stale:
+            return None
+        return data.strings.power.get(self._number)

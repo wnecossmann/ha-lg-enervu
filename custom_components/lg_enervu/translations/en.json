@@ -45,7 +45,16 @@
       "grid_export_energy": { "name": "Grid export today" },
       "battery_charge_energy": { "name": "Battery charged today" },
       "battery_discharge_energy": { "name": "Battery discharged today" },
-      "last_report": { "name": "Last report" }
+      "last_report": { "name": "Last report" },
+      "pv_string_1_power": { "name": "PV string 1 power" },
+      "pv_string_2_power": { "name": "PV string 2 power" },
+      "pv_string_3_power": { "name": "PV string 3 power" },
+      "pv_string_4_power": { "name": "PV string 4 power" },
+      "pv_string_5_power": { "name": "PV string 5 power" },
+      "open_notices": { "name": "Open notices" },
+      "open_errors": { "name": "Open errors" },
+      "open_faults": { "name": "Open faults" },
+      "last_event": { "name": "Last event" }
     },
     "binary_sensor": {
       "fault": { "name": "Fault" }
